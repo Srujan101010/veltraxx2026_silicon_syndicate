@@ -1,21 +1,21 @@
 <div align="center">
 
-# Silicon Syndicate
-### Dual-clock asynchronous FIFO | Veltraxx 2026
+<img src="docs/assets/silicon-banner.svg" alt="Silicon Syndicate — Veltraxx 2026 | Dual-clock FIFO, RTL to GDSII" width="100%">
 
-**Parameterized SystemVerilog RTL · Clock-domain crossing · RTL-to-GDSII**
+![RTL](https://img.shields.io/badge/RTL-SystemVerilog-22D3EE?style=for-the-badge&labelColor=0B1424)
+![PDK](https://img.shields.io/badge/PDK-SKY130A-A78BFA?style=for-the-badge&labelColor=0B1424)
+![EDA](https://img.shields.io/badge/EDA-OpenROAD-22D3EE?style=for-the-badge&labelColor=0B1424)
+![FLOW](https://img.shields.io/badge/FLOW-LibreLane-A78BFA?style=for-the-badge&labelColor=0B1424)
 
-![SystemVerilog](https://img.shields.io/badge/RTL-SystemVerilog-245A81?style=flat-square)
-![PDK](https://img.shields.io/badge/PDK-SKY130A-245A81?style=flat-square)
-![Flow](https://img.shields.io/badge/Flow-LibreLane%20%2F%20OpenROAD-245A81?style=flat-square)
-
-[Architecture](#architecture) · [Interface](#interface) · [Verification](#verification) · [Physical design](#physical-design) · [Reproduce](#reproduce)
+[**Architecture**](#architecture) • [**Interface**](#interface) • [**Verification**](#verification) • [**Physical design**](#physical-design) • [**Reproduce**](#reproduce)
 
 </div>
 
 ---
 
 ## Project overview
+
+`01 // DESIGN BRIEF`
 
 Silicon Syndicate's Veltraxx 2026 project implements a configurable FIFO for transferring data between independent clock domains. The RTL combines Gray-coded pointers, two-stage pointer synchronizers, registered status flags, programmable watermarks and dual-clock storage. Archived physical-design artifacts demonstrate an implementation targeting the SkyWater 130 nm high-density standard-cell library.
 
@@ -25,13 +25,13 @@ Silicon Syndicate's Veltraxx 2026 project implements a configurable FIFO for tra
 
 ### Physical implementation at a glance
 
-| Worst setup slack | Worst hold slack | Die area | Estimated total power |
-| :---: | :---: | :---: | :---: |
-| **+2.9926 ns** | **+0.1237 ns** | **0.02370 mm²** | **4.80 mW** |
+<img src="docs/assets/implementation-telemetry.svg" alt="Archived metrics: setup slack +2.9926 ns, hold slack +0.1237 ns, die area 0.02370 mm², estimated power 4.80 mW, zero DRC and LVS errors, 80 maximum slew violations" width="100%">
 
 Source: archived [STA summary](outputs/summary.rpt) and [flow metrics](logs/metrics.csv). These are tool-reported results, not measured silicon data. Setup/hold violations are zero in the report, but maximum-slew violations remain; see [physical design](#physical-design).
 
 ## Architecture
+
+`02 // MICROARCHITECTURE`
 
 ```mermaid
 flowchart LR
@@ -91,6 +91,8 @@ The almost-full flag uses next write pointer minus synchronized read pointer; al
 
 ## Interface
 
+`03 // PORT MAP`
+
 | Parameter | Default | Meaning |
 | --- | ---: | --- |
 | `DATA_WIDTH` | 8 | Data bits per entry |
@@ -112,6 +114,8 @@ The current full comparator uses a lower-bit slice that assumes ADDR_WIDTH >= 2.
 
 ## Verification
 
+`04 // TEST MATRIX`
+
 The [self-checking SystemVerilog testbench](tb/tb_async_fifo.sv) uses a typed mailbox as the reference FIFO, drives inputs on falling edges, and checks registered read data on a subsequent rising edge.
 
 | Test | Scenario |
@@ -129,6 +133,8 @@ Initial clock periods are 10 ns and 25 ns; the stress test changes them to 30 ns
 
 ## Physical design
 
+`05 // SILICON IMPLEMENTATION`
+
 ```mermaid
 flowchart LR
   A["RTL + SDC"] --> B["Yosys synthesis"] --> C["OpenROAD floorplan / PDN"]
@@ -139,6 +145,12 @@ flowchart LR
 ```
 
 **Target:** SKY130A / sky130_fd_sc_hd. The [SDC](constraints/constraints.sdc) defines 10 ns and 25 ns clocks, asynchronous clock groups, 0.2 ns setup and 0.1 ns hold uncertainty, 1.5 ns I/O delays and a 0.75 ns maximum transition constraint.
+
+### Physical design gallery
+
+| Archived screenshot A | Archived screenshot B |
+| :---: | :---: |
+| [![Archived output screenshot A](outputs/Screenshot%202026-08-28%20164849.png)](outputs/Screenshot%202026-08-28%20164849.png) | [![Archived output screenshot B](outputs/Screenshot%20from%202026-08-29%2006-04-39.png)](outputs/Screenshot%20from%202026-08-29%2006-04-39.png) |
 
 ### Multi-corner timing
 
@@ -174,6 +186,8 @@ flowchart LR
 
 ## Repository map
 
+`06 // SOURCE INDEX`
+
 | Path | Contents |
 | --- | --- |
 | [src/](src/) | Eight SystemVerilog RTL modules |
@@ -185,6 +199,8 @@ flowchart LR
 | [presentation/](presentation/) | [Veltraxx project presentation](presentation/asyn_fifoo_ppt.pdf) |
 
 ## Reproduce
+
+`07 // ENGINEERING WORKFLOW`
 
 Clone and lint from the repository root:
 
